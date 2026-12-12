@@ -83,15 +83,86 @@ pipeline {
                                  fingerprint: true
             }
         }
+
+        stage('Deploy FreshMart') {
+            steps {
+                echo 'Deploying FreshMart using Docker Compose...'
+
+                sh '''
+                    docker compose \
+                        --env-file /workspace/freshmart/.env \
+                        -f /workspace/freshmart/docker-compose.yml \
+                        --project-directory /workspace/freshmart \
+                        up -d --build
+                '''
+
+                echo 'Waiting for FreshMart backend health...'
+
+                sh '''
+                    attempt=1
+
+                    while [ "$attempt" -le 30 ]; do
+                        status=$(docker inspect \
+                            --format='{{.State.Health.Status}}' \
+                            freshmart-backend 2>/dev/null || true)
+
+                        if [ "$status" = "healthy" ]; then
+                            echo "Backend is healthy."
+                            break
+                        fi
+
+                        echo "Waiting for backend... attempt $attempt/30"
+                        sleep 2
+                        attempt=$((attempt + 1))
+                    done
+
+                    status=$(docker inspect \
+                        --format='{{.State.Health.Status}}' \
+                        freshmart-backend)
+
+                    if [ "$status" != "healthy" ]; then
+                        echo "Backend health check failed."
+                        exit 1
+                    fi
+                '''
+
+                echo 'Checking FreshMart frontend...'
+
+                sh '''
+                    docker exec freshmart-frontend \
+                        wget -q -O /dev/null http://127.0.0.1/
+
+                    echo "Frontend is responding successfully."
+                '''
+
+                echo 'Checking FreshMart database...'
+
+                sh '''
+                    status=$(docker inspect \
+                        --format='{{.State.Health.Status}}' \
+                        freshmart-db)
+
+                    if [ "$status" != "healthy" ]; then
+                        echo "Database health check failed."
+                        exit 1
+                    fi
+
+                    echo "Database is healthy."
+                '''
+
+                echo 'FreshMart deployment verification completed.'
+            }
+        }
     }
 
     post {
         success {
-            echo 'FreshMart Activities 3, 4 and 5: Builds, automated tests and security scanning completed successfully!'
+            echo 'FreshMart CI/CD pipeline completed successfully!'
+            echo 'Application: http://localhost:8081'
         }
 
         failure {
-            echo 'FreshMart CI pipeline failed. Check the console output.'
+            echo 'FreshMart pipeline failed. Check the console output.'
         }
     }
 }
