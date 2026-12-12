@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMart | Supermarket Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <h2>🛒 FreshMart</h2>
+        <p class="subtitle">Supermarket Management</p>
+
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#products">Products & Inventory</a>
+            <a href="#sales">Point of Sale</a>
+            <a href="#customers">Customers</a>
+            <a href="#suppliers">Suppliers</a>
+            <a href="#branches">Branches</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1>Supermarket Dashboard</h1>
+                <p>Welcome to FreshMart Management System</p>
+            </div>
+            <span class="status">● System Online</span>
+        </header>
+
+        <section id="dashboard">
+            <h2>Overview</h2>
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Products</h3>
+                    <p id="productCount">0</p>
+                </div>
+                <div class="card">
+                    <h3>Branches</h3>
+                    <p id="branchCount">0</p>
+                </div>
+                <div class="card">
+                    <h3>Customers</h3>
+                    <p id="customerCount">0</p>
+                </div>
+                <div class="card">
+                    <h3>Today's Sales (RWF)</h3>
+                    <p id="salesTotal">0</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="products">
+            <h2>Product Inventory</h2>
+
+            <form id="productForm">
+                <input id="productName" placeholder="Product name" required>
+                <input id="barcode" placeholder="Barcode">
+                <input id="category" placeholder="Category">
+                <input id="price" type="number" min="0" step="0.01"
+                       placeholder="Price (RWF)" required>
+                <input id="stock" type="number" min="0"
+                       placeholder="Initial stock" value="0">
+                <button type="submit">Add Product</button>
+            </form>
+
+            <p id="productMessage"></p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Product</th>
+        <th>Barcode</th>
+        <th>Category</th>
+        <th>Price (RWF)</th>
+        <th>Stock</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="sales">
+            <h2>Point of Sale</h2>
+
+            <form id="saleForm">
+                <select id="branchSelect" required>
+                    <option value="">Select branch</option>
+                </select>
+
+                <select id="saleProduct" required>
+                    <option value="">Select product</option>
+                </select>
+
+                <input id="saleQuantity" type="number" min="1"
+                       value="1" required>
+
+                <button type="submit">Complete Sale</button>
+            </form>
+
+            <p id="saleMessage"></p>
+        </section>
+
+        <section id="customers">
+            <h2>Customer Loyalty</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>Loyalty Points</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="suppliers">
+            <h2>Suppliers</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Supplier</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplierTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="branches">
+            <h2>Supermarket Branches</h2>
+            <div id="branchList"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
