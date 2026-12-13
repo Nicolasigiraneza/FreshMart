@@ -1,46 +1,22 @@
-
 services:
-  db:
-    image: postgres:17-alpine
-    container_name: freshmart-db
-    restart: unless-stopped
-
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-
-    ports:
-      - "5434:5432"
-
-    volumes:
-      - freshmart-db-data:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-
-    container_name: freshmart-backend
+    container_name: freshmart-sms-backend
     restart: unless-stopped
-
     environment:
+      APP_HOST: "0.0.0.0"
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
-
-    ports:
-      - "5000:5000"
-
-    depends_on:
-      db:
-        condition: service_healthy
-
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY:?Set FLASK_SECRET_KEY in .env}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-FreshMart Administrator}
+    networks:
+      freshmart_default:
+        aliases:
+          - freshmart-sms-backend
     healthcheck:
       test:
         - CMD
@@ -56,17 +32,17 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-
-    container_name: freshmart-frontend
+    container_name: freshmart-sms-frontend
     restart: unless-stopped
-
     ports:
-      - "8081:80"
-
+      - "8086:80"
+    networks:
+      - freshmart_default
     depends_on:
       backend:
         condition: service_healthy
 
-volumes:
-  freshmart-db-data:
-    name: freshmart-db-data
+networks:
+  freshmart_default:
+    external: true
+    name: freshmart_default
