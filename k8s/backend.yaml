@@ -29,26 +29,6 @@ spec:
               value: "5000"
             - name: APP_HOST
               value: "0.0.0.0"
-            - name: FLASK_SECRET_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: freshmart-app-secret
-                  key: FLASK_SECRET_KEY
-            - name: INITIAL_ADMIN_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: freshmart-app-secret
-                  key: INITIAL_ADMIN_NAME
-            - name: INITIAL_ADMIN_EMAIL
-              valueFrom:
-                secretKeyRef:
-                  name: freshmart-app-secret
-                  key: INITIAL_ADMIN_EMAIL
-            - name: INITIAL_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: freshmart-app-secret
-                  key: INITIAL_ADMIN_PASSWORD
           readinessProbe:
             httpGet:
               path: /api/health
