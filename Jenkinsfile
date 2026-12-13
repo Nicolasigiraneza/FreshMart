@@ -84,12 +84,13 @@ pipeline {
             }
         }
 
-        stage('Deploy FreshMart') {
+                stage('Deploy FreshMart') {
             steps {
-                echo 'Deploying FreshMart using Docker Compose...'
+                echo 'Deploying FreshMart using the existing Docker Compose project...'
 
                 sh '''
                     docker compose \
+                        --project-name freshmartsms \
                         --env-file /workspace/freshmart/.env \
                         -f /workspace/freshmart/docker-compose.yml \
                         --project-directory /workspace/freshmart \
@@ -104,7 +105,7 @@ pipeline {
                     while [ "$attempt" -le 30 ]; do
                         status=$(docker inspect \
                             --format='{{.State.Health.Status}}' \
-                            freshmart-backend 2>/dev/null || true)
+                            freshmart-sms-backend 2>/dev/null || true)
 
                         if [ "$status" = "healthy" ]; then
                             echo "Backend is healthy."
@@ -118,7 +119,7 @@ pipeline {
 
                     status=$(docker inspect \
                         --format='{{.State.Health.Status}}' \
-                        freshmart-backend)
+                        freshmart-sms-backend)
 
                     if [ "$status" != "healthy" ]; then
                         echo "Backend health check failed."
@@ -129,7 +130,7 @@ pipeline {
                 echo 'Checking FreshMart frontend...'
 
                 sh '''
-                    docker exec freshmart-frontend \
+                    docker exec freshmart-sms-frontend \
                         wget -q -O /dev/null http://127.0.0.1/
 
                     echo "Frontend is responding successfully."
@@ -152,13 +153,13 @@ pipeline {
 
                 echo 'FreshMart deployment verification completed.'
             }
-        }
+        }    
     }
 
     post {
         success {
             echo 'FreshMart CI/CD pipeline completed successfully!'
-            echo 'Application: http://localhost:8081'
+            echo 'Application: http://localhost:8086'
         }
 
         failure {
